@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Under Over 7</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <style type="text/tailwindcss">
+    @theme {
+      --font-sans: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+      --color-felt: #0e3b36;
+      --color-felt-deep: #082623;
+      --color-ivory: #f6f1e4;
+      --color-brass: #e0a93b;
+    }
+  </style>
+  <style>
+    body {
+      background:
+        radial-gradient(120% 80% at 50% 0%, #15524a 0%, #0e3b36 45%, #082623 100%);
+    }
+    .die { --s: clamp(4.25rem, 22vw, 6rem); width: var(--s); height: var(--s); perspective: 650px; position: relative; }
+    .die::after {
+      content: ""; position: absolute; left: 8%; right: 8%; bottom: -26%; height: 14%;
+      background: radial-gradient(ellipse at center, rgba(0,0,0,.55), transparent 70%);
+    }
+    .tilt { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transform: rotateX(-22deg) rotateY(-28deg); }
+    .cube { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform 1.2s cubic-bezier(.15,.7,.2,1); }
+    .face {
+      position: absolute; inset: 0; display: grid; grid-template: repeat(3, 1fr) / repeat(3, 1fr);
+      padding: 14%; border-radius: 18%; backface-visibility: hidden;
+      background: linear-gradient(145deg, #fffdf5, #e4dcc4);
+      box-shadow: inset 0 0 14px rgba(0,0,0,.14);
+    }
+    .face-1 { transform: translateZ(calc(var(--s) / 2)); }
+    .face-2 { transform: rotateY(90deg) translateZ(calc(var(--s) / 2)); }
+    .face-3 { transform: rotateX(90deg) translateZ(calc(var(--s) / 2)); }
+    .face-4 { transform: rotateX(-90deg) translateZ(calc(var(--s) / 2)); }
+    .face-5 { transform: rotateY(-90deg) translateZ(calc(var(--s) / 2)); }
+    .face-6 { transform: rotateY(180deg) translateZ(calc(var(--s) / 2)); }
+    .pip {
+      width: 80%; height: 80%; border-radius: 50%; place-self: center;
+      background: radial-gradient(circle at 35% 30%, #3d4f4b, #082623);
+      box-shadow: inset 0 2px 3px rgba(0,0,0,.5);
+    }
+    .face-1 .pip { width: 100%; height: 100%; background: radial-gradient(circle at 35% 30%, #ff8a7a, #c4271c); }
+    @keyframes toss {
+      0%, 100% { translate: 0 0; }
+      30% { translate: 0 -36px; }
+      55% { translate: 0 0; }
+      72% { translate: 0 -12px; }
+      88% { translate: 0 0; }
+    }
+    .tossing { animation: toss 1.2s ease-out; }
+    @media (prefers-reduced-motion: reduce) {
+      .cube { transition: none !important; }
+      .tossing { animation: none; }
+    }
+  </style>
+</head>
+<body class="font-sans min-h-dvh flex items-center justify-center p-4 sm:p-8 text-ivory">
+
+  <main class="w-full max-w-md rounded-[2rem] bg-felt-deep/70 ring-1 ring-white/10 shadow-2xl shadow-black/40 backdrop-blur p-5 sm:p-8">
+
+    <!-- Top row: balance + bet -->
+    <div class="flex items-end justify-between gap-4">
+      <div>
+        <p class="text-sm text-ivory/60">Balance</p>
+        <p id="balance" class="text-3xl sm:text-4xl font-extrabold text-brass tabular-nums">$ 0</p>
+      </div>
+      <label class="w-32 sm:w-36">
+        <span class="block text-sm text-ivory/60 mb-1">Your bet</span>
+        <input id="bet" type="number" min="1" inputmode="numeric" placeholder="$ 0"
+          class="w-full rounded-xl bg-ivory/10 px-4 py-2.5 text-lg font-semibold text-ivory placeholder:text-ivory/30 ring-1 ring-white/15 focus:outline-none focus:ring-2 focus:ring-brass">
+      </label>
+    </div>
+
+    <!-- Dice -->
+    <div class="mt-6 sm:mt-8">
+      <div id="dice" class="flex justify-center gap-8 sm:gap-12 pt-10">
+        <div id="die1" class="die" aria-hidden="true"></div>
+        <div id="die2" class="die" aria-hidden="true"></div>
+      </div>
+      <p id="display" class="mt-7 text-center text-lg font-semibold text-ivory/80">Total: ?</p>
+    </div>
+
+    <!-- Choices -->
+    <div class="mt-8 sm:mt-10 grid grid-cols-3 gap-3">
+      <button id="under"
+        class="btns rounded-2xl bg-ivory/10 py-4 text-base sm:text-lg font-semibold ring-1 ring-white/15 hover:bg-ivory/20 active:translate-y-0.5 transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brass cursor-pointer">
+        Under 7
+      </button>
+      <button id="seven"
+        class="btns rounded-2xl bg-brass py-4 text-xl sm:text-2xl font-extrabold text-felt-deep hover:brightness-110 active:translate-y-0.5 transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ivory cursor-pointer">
+        7
+        <span class="block text-xs font-semibold opacity-70">pays 4x</span>
+      </button>
+      <button id="over"
+        class="btns rounded-2xl bg-ivory/10 py-4 text-base sm:text-lg font-semibold ring-1 ring-white/15 hover:bg-ivory/20 active:translate-y-0.5 transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brass cursor-pointer">
+        Over 7
+      </button>
+    </div>
+
+    <!-- Result -->
+    <div class="mt-6 flex justify-center">
+      <p id="result" role="status" aria-live="polite"
+        class="rounded-full bg-ivory px-5 py-2 text-center text-sm sm:text-base font-bold text-felt-deep">
+        Place a bet and pick a side
+      </p>
+    </div>
+
+    <!-- Top up -->
+    <button id="topUp"
+      class="mt-6 w-full rounded-2xl border-2 border-dashed border-brass/70 py-3 font-semibold text-brass hover:bg-brass/10 transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brass cursor-pointer">
+      ku shubo $1000 oo bilaash ah
+    </button>
+
+    <p class="mt-5 text-center text-xs text-ivory/40">Play money only. Two dice, total from 2 to 12.</p>
+    <button id="sound" type="button" aria-pressed="true" class="mx-auto mt-3 block text-xs text-ivory/60 underline underline-offset-4 hover:text-ivory cursor-pointer">Sound on</button>
+  </main>
+
+  <script src="hello.js"></script>
+</body>
+</html>
